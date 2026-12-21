@@ -1,0 +1,8 @@
+/build/
+/.idea/
+/*.md
+!/README.md
+!/Preview.md
+!/OurScheme.md
+/r5rs.pdf
+code

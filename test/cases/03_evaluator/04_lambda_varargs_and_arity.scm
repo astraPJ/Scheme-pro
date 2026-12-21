@@ -1,0 +1,13 @@
+((lambda () 42))
+((lambda (x y) (+ x y)) 3 4)
+((lambda args (list (car args) (cdr args))) 10 20 30)
+((lambda args (null? args)))
+((lambda (x . rest) (cons x rest)) 1 2 3)
+((lambda (x . rest) (null? rest)) 1)
+((if #t + -) 10 3)
+((if #f + -) 10 3)
+((lambda (x) x))
+((lambda (x) x) 1 2)
+((lambda (x . rest) x))
+(1 2)
+'ok

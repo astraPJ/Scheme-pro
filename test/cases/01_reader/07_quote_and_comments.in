@@ -1,0 +1,12 @@
+READER
+; leading comment
+'x
+'(a b)
+''x
+'()
+'(a . b)
+
+(	alpha ; inline comment
+	beta
+)
+; trailing comment without newline

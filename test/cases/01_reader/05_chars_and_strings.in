@@ -1,0 +1,9 @@
+READER
+#\a
+#\Z
+#\7
+#\(
+""
+"hello world"
+"a\nb\tc\\d\"e"
+"(not a ; comment)"

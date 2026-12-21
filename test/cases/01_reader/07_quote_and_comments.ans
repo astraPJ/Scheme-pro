@@ -1,0 +1,6 @@
+(quote x)
+(quote (a b))
+(quote (quote x))
+(quote ())
+(quote (a . b))
+(alpha beta)

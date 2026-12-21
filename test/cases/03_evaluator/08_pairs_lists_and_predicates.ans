@@ -1,0 +1,31 @@
+(a . b)
+(a b c)
+a
+b
+(1 2 3)
+()
+#t
+#f
+#f
+#t
+#t
+#f
+#t
+#t
+#f
+#t
+#t
+#f
+#f
+#f
+#t
+#f
+#t
+#f
+#t
+#f
+@ERROR
+@ERROR
+@ERROR
+@ERROR
+ok

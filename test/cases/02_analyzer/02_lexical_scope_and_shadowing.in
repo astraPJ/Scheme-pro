@@ -1,0 +1,7 @@
+ANALYZER
+(define outer 10)
+(lambda (x) (lambda (y) (+ x y outer)))
+(lambda (outer) (+ outer 1))
+(lambda (+) (+ 1 2))
+outer
+((lambda (a) ((lambda (a) a) 2) a) 1)

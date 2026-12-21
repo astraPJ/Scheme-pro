@@ -1,0 +1,11 @@
+ANALYZER
+(lambda)
+(lambda (x))
+(lambda (x x) x)
+(lambda (x . x) x)
+(lambda (x . 1) x)
+(lambda (1) 1)
+(if #t 1 . 2)
+(define (dup-fn x x) x)
+(define (empty-fn x))
+(lambda (x . rest) x)

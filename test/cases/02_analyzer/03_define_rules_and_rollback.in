@@ -1,0 +1,11 @@
+ANALYZER
+(define dup 1)
+(define dup 2)
+dup
+(lambda (x) (define y x) y)
+(define rollback-var missing)
+(define rollback-var 99)
+rollback-var
+forward-var
+(define forward-var 5)
+forward-var

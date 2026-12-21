@@ -1,0 +1,15 @@
+(letrec ((fact (lambda (n)
+                 (if (= n 0)
+                     1
+                     (* n (fact (- n 1)))))))
+  (fact 5))
+(letrec ((even? (lambda (n)
+                  (if (= n 0) #t (odd? (- n 1)))))
+         (odd? (lambda (n)
+                 (if (= n 0) #f (even? (- n 1))))))
+  (list (even? 10) (odd? 10) (odd? 7)))
+(letrec ((a 2) (b 3))
+  (set! a (+ a 1))
+  (* a b))
+(letrec ((x)) x)
+'ok

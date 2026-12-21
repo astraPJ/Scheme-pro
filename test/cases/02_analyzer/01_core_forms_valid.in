@@ -1,0 +1,24 @@
+ANALYZER
+#t
+#f
+42
+3/4
+#\x
+"hello"
+'sym
+'(a b)
+'(a . b)
++
+cons
+equal?
+(if #t 1)
+(if #f 1 2)
+(begin 1 2 3)
+(define x 10)
+(define (fact n) (if (= n 0) 1 (* n (fact (- n 1)))))
+(set! x 20)
+(lambda () 1)
+(lambda (a b) (+ a b))
+(lambda args args)
+(lambda (a . rest) (set! a 1) a)
+((if #t + -) 1 2)
