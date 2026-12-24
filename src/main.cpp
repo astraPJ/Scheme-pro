@@ -1,5 +1,6 @@
 #include "Analyzer.h"
 #include "Evaluator.h"
+#include "Expander.h"
 #include "Reader.h"
 
 #include <cctype>
@@ -48,6 +49,7 @@ int main()
     const bool interactive = is_interactive_input();
 
     Frame::CompileEnv compile_env;
+    Expander::Expander expander;
     const std::shared_ptr<Frame::Env> runtime_env =
         Evaluator::make_global_environment(compile_env);
     Reader::CharStream input(std::cin);
@@ -63,7 +65,12 @@ int main()
             }
 
             const Datum source = Reader::read_datum(input);
-            const AST::ASTNode ast = Analyzer::analyze(source, compile_env);
+            const auto expanded = expander.expand_top_level(source);
+            if (!expanded)
+                continue;
+            expander.register_aliases(compile_env);
+            const AST::ASTNode ast =
+                Analyzer::analyze(*expanded, compile_env);
             const Datum value =
                 Evaluator::evaluate(*ast.get(), *runtime_env, true);
 
