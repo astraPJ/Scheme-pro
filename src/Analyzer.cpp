@@ -137,32 +137,21 @@ namespace{
 
 
     class LambdaNode final : public AST::ASTNodeBase {
-    std::vector<std::string> parameters_;
-    std::optional<std::string> rest_parameter_;
-    std::vector<AST::ASTNode> body_;
+        std::vector<std::string> parameters_;
+        std::optional<std::string> rest_parameter_;
+        std::vector<AST::ASTNode> body_;
 
-public:
-    LambdaNode(std::vector<std::string> parameters,
-               std::optional<std::string> rest_parameter,
-               std::vector<AST::ASTNode> body)
-        : parameters_(std::move(parameters)),
-          rest_parameter_(std::move(rest_parameter)),
-          body_(std::move(body))
-    {}
+    public:
+        LambdaNode(std::vector<std::string> parameters, std::optional<std::string> rest_parameter, std::vector<AST::ASTNode> body)
+        : parameters_(std::move(parameters)), rest_parameter_(std::move(rest_parameter)), body_(std::move(body))
+        {}
 
-    Evaluator::EvalResult eval(Frame::Env& env,
-                               bool /*tail_position*/) const override
-    {
-        auto closure = std::make_shared<Evaluator::ClosureProcedure>(
-            parameters_,
-            rest_parameter_,
-            body_,
-            env.shared_from_this());
-
-        return Evaluator::EvalResult(
-            Datum_Utility::Datum(std::move(closure)));
-    }
-};//need to learn more about closure.
+        Evaluator::EvalResult eval(Frame::Env& env, bool ) const override
+        {
+            auto closure = std::make_shared<Evaluator::ClosureProcedure>(parameters_, rest_parameter_, body_, env.shared_from_this());
+            return Evaluator::EvalResult(Datum_Utility::Datum(std::move(closure)));
+        }
+    };
 
 
     class CallNode final : public AST::ASTNodeBase {
@@ -174,7 +163,7 @@ public:
         : callee_(std::move(callee)), arguments_(std::move(arguments))
         {}
 
-        Evaluator::EvalResult eval(Frame::Env& env, bool ) const override
+        Evaluator::EvalResult eval(Frame::Env& env, bool) const override
         {
             const auto procedure = Evaluator::evaluate(*callee_.get(), env, false);
 
@@ -439,7 +428,8 @@ namespace{
         throw SchemeException::Incorrect_Form(
             context + " must be a proper list");
 
-        }  
+    return elements;
+}
 
     AST::ASTNode analyze_pair(const Datum& input, Frame::CompileEnv& env)
     {

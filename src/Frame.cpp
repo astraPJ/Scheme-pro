@@ -1,7 +1,8 @@
 #include "Frame.h"
-
+#include "Exception.h"
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace Frame {
     namespace {
@@ -73,27 +74,50 @@ namespace Frame {
         root->introduced_aliases.insert_or_assign(introduced, original);
     }
 
-    Env::Env(std::shared_ptr<Env>)
+    Env::Env(std::shared_ptr<Env> parent_)
+        :parent (std::move(parent_))
+    {}
+
+    Datum_Utility::Datum Env::get(int depth, int slot) const
     {
-        // TODO Evaluation: initialize a runtime frame and its enclosing environment.
-        throw std::logic_error("Runtime environment is not implemented");
+        if(depth < 0)
+            throw SchemeException::Evaluator_Error("environment depth out of range");
+
+        const Env* frame = this;
+        for (int remaining = depth; remaining > 0; --remaining) {
+            if (!frame->parent)
+                throw SchemeException::Evaluator_Error("environment depth out of range");
+            frame = frame->parent.get();
+        }
+
+        if (slot < 0 || static_cast<std::size_t>(slot) >= frame->slots.size()) {
+            throw SchemeException::Evaluator_Error("environment slot out of range");
+        }
+
+        return frame->slots[static_cast<std::size_t>(slot)];
     }
 
-    Datum_Utility::Datum Env::get(int, int) const
+    void Env::set(int depth, int slot, Datum_Utility::Datum value)
     {
-        // TODO Evaluation: retrieve the binding at the lexical address.
-        throw std::logic_error("Runtime environment lookup is not implemented");
+        if (depth < 0)
+            throw SchemeException::Evaluator_Error("environment depth out of range");
+
+        Env* frame = this;
+        for (int remaining = depth; remaining > 0; --remaining) {
+            if (!frame->parent)
+                throw SchemeException::Evaluator_Error("environment depth out of range");
+            frame = frame->parent.get();
+        }
+
+        if(slot < 0 ||  static_cast<std::size_t>(slot) >= frame->slots.size()){
+            throw SchemeException::Evaluator_Error("environment slot out of range");
+        }
+
+        frame->slots[static_cast<std::size_t>(slot)] = std::move(value);
     }
 
-    void Env::set(int, int, Datum_Utility::Datum)
+    void Env::add(Datum_Utility::Datum value)
     {
-        // TODO Evaluation: update the binding at the lexical address.
-        throw std::logic_error("Runtime environment assignment is not implemented");
-    }
-
-    void Env::add(Datum_Utility::Datum)
-    {
-        // TODO Evaluation: add a binding in the current frame.
-        throw std::logic_error("Runtime environment binding is not implemented");
+        slots.push_back(std::move(value));
     }
 }

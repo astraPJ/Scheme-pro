@@ -3,7 +3,7 @@ project(Scheme_Pro LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 
 add_library(UTILITY
-	src/Exceception.cpp
+	src/Exception.cpp
 	src/Frame.cpp
 	src/Datum.cpp
 )
@@ -19,7 +19,7 @@ add_library(SCHEME_LIB
 
 target_include_directories(SCHEME_LIB PUBLIC include)
 
-target_include_libraries(SCHEME_LIB PRIVATE UTILITY)
+target_link_libraries(SCHEME_LIB PUBLIC UTILITY)
 
 add_executable(SCHEME_INT
 	src/main.cpp
