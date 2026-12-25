@@ -67,7 +67,6 @@ namespace {
         bool repeated;
     };
 
-    // Split one element off a list and consume a following ellipsis marker.
     ListElement split_head(const Datum& list)
     {
         const auto& [value, tail] = pair_of(list);
@@ -181,8 +180,6 @@ namespace {
         }
     }
 
-    // Record each pattern variable's ellipsis depth without building a separate
-    // pattern AST. The same map also identifies variables in repeated matches.
     void scan_pattern(const Datum& pattern, std::size_t depth,
                       const Literals& literals, DepthMap& depths)
     {
@@ -332,10 +329,6 @@ namespace Expander {
                    canonical_name(symbol_name(value)) == name;
         }
 
-        // -----------------------------------------------------------------
-        // Built-in derived forms
-        // -----------------------------------------------------------------
-
         Datum expand_let(const std::vector<Datum>& items)
         {
             if (items.size() < 3)
@@ -446,10 +439,6 @@ namespace Expander {
                             make_list(rest)})});
         }
 
-        // -----------------------------------------------------------------
-        // syntax-rules matching: direct interpretation of the pattern datum
-        // -----------------------------------------------------------------
-
         std::optional<Captures> match_pattern(
             Datum pattern, Datum input, Captures captures,
             const DepthMap& depths, const Literals& literals)
@@ -498,8 +487,6 @@ namespace Expander {
                     continue;
                 }
 
-                // Try longer repetitions first, exactly like the previous CPS
-                // matcher. tails[n] is the input after consuming n elements.
                 std::vector<Datum> tails{input};
                 while (tails.back().getType() == Datum_Type::D_Pair)
                     tails.push_back(pair_of(tails.back()).second);
@@ -547,10 +534,6 @@ namespace Expander {
             }
             return match_pattern(pattern, input, std::move(captures), depths, literals);
         }
-
-        // -----------------------------------------------------------------
-        // Template instantiation and hygiene aliases
-        // -----------------------------------------------------------------
 
         static Datum descend_capture(
             const Datum& capture, const std::vector<std::size_t>& indices,

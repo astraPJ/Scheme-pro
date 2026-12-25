@@ -1,3 +1,5 @@
+// Bonus 选择：选项 A — 尾递归（proper tail recursion）
+
 #include "Analyzer.h"
 #include "Evaluator.h"
 #include "Expander.h"

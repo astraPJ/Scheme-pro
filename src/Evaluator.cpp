@@ -558,16 +558,31 @@ namespace Evaluator {
         return body.back().get()->eval(*call_env, true);
     }
 
+    namespace {
+        Datum finish_evaluation(EvalResult result)
+        {
+            while (auto* tail = std::get_if<TailCall>(&result.result)) {
+                auto callable = std::dynamic_pointer_cast<ProcedureDatum>(
+                    tail->procedure.base);
+
+                if (!callable)
+                    throw SchemeException::Unexpected_Type(
+                        "attempt to call a non-procedure");
+
+                if (!tail->environment)
+                    throw SchemeException::Evaluator_Error(
+                        "tail call has no environment");
+
+                result = callable->apply(tail->arguments, *tail->environment);
+            }
+
+            return std::get<Datum>(result.result);
+        }
+    }
+
     Datum evaluate(const ASTNodeBase& node, Env& env, bool tail_position)
     {
-        EvalResult result = node.eval(env, tail_position);
-
-        if (auto* value = std::get_if<Datum>(&result.result))
-            return *value;
-
-        // 尾递归优化暂未实现，保留 TailCall 接口作为占位。
-        throw SchemeException::Evaluator_Error(
-            "tail calls are not implemented yet");
+        return finish_evaluation(node.eval(env, tail_position));
     }
 
     Datum apply(const Datum& procedure, const std::vector<Datum>& arguments, Env& env)
@@ -577,14 +592,7 @@ namespace Evaluator {
         if (!callable)
             throw SchemeException::Unexpected_Type("attempt to call a non-procedure");
 
-        EvalResult result = callable->apply(arguments, env);
-
-        if (auto* value = std::get_if<Datum>(&result.result))
-            return *value;
-
-        // 尾递归优化暂未实现，收到 TailCall 时应明确报错。
-        throw SchemeException::Evaluator_Error(
-            "tail calls are not implemented yet");
+        return finish_evaluation(callable->apply(arguments, env));
     }
 
     std::shared_ptr<Env> make_global_environment(CompileEnv& compile_env)

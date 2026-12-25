@@ -163,15 +163,22 @@ namespace{
         : callee_(std::move(callee)), arguments_(std::move(arguments))
         {}
 
-        Evaluator::EvalResult eval(Frame::Env& env, bool) const override
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail_position) const override
         {
-            const auto procedure = Evaluator::evaluate(*callee_.get(), env, false);
+            auto procedure = Evaluator::evaluate(*callee_.get(), env, false);
 
             std::vector<Datum_Utility::Datum> arguments;
             arguments.reserve(arguments_.size());
 
             for ( const auto& argument : arguments_)
             arguments.push_back( Evaluator::evaluate(*argument.get(), env, false));
+
+            if (tail_position) {
+                return Evaluator::EvalResult::tail_call(
+                    std::move(procedure),
+                    std::move(arguments),
+                    env.shared_from_this());
+            }
 
             return Evaluator::EvalResult( Evaluator::apply(procedure, arguments, env));
         }
